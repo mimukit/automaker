@@ -21,6 +21,8 @@ services:
       - '3007:80'
     depends_on:
       - server
+    networks:
+      - automaker-network
 
   # Backend API Server
   server:
@@ -35,8 +37,9 @@ services:
         GID: ${GID:-1001}
     container_name: automaker-server
     restart: unless-stopped
-    ports:
-      - '3008:3008'
+    # Isolated from host - only accessible via UI proxy
+    expose:
+      - '3008'
     environment:
       # Optional - Anthropic API key
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
@@ -101,6 +104,12 @@ services:
     # Security: No privileged mode
     # Security: No host network access
     # Security: No host filesystem mounts
+    networks:
+      - automaker-network
+
+networks:
+  automaker-network:
+    driver: bridge
 
 volumes:
   automaker-data:
